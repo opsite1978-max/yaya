@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>台指籌碼獵殺 - 波浪戰略版</title>
+    <style>
+        :root { --primary: #c2410c; --bg: #fff7ed; --card: #ffffff; --text: #431407; --red: #dc2626; --green: #16a34a; --input-bg: #ffedd5; --blue: #2563eb; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg); margin: 0; padding: 15px; color: var(--text); padding-bottom: 100px; }
+        .container { max-width: 500px; margin: 0 auto; background: var(--card); border-radius: 20px; box-shadow: 0 10px 25px rgba(194, 65, 12, 0.15); overflow: hidden; }
+        
+        /* 圖片 */
+        .hero-img { width: 100%; height: 160px; object-fit: cover; display: block; }
+        .content-pad { padding: 20px; }
+
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { font-size: 24px; margin: 0; color: #9a3412; font-weight: 800; letter-spacing: -0.5px; }
+        .subtitle { font-size: 13px; color: #ea580c; margin-top: 4px; font-weight: 500; }
+
+        .btn-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        .action-btn { flex: 1; padding: 12px; font-size: 15px; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .btn-auto { background: linear-gradient(135deg, #ea580c, #c2410c); color: white; }
+        .btn-auto:active { transform: scale(0.98); }
+        .btn-clear { background: #f1f5f9; color: #64748b; max-width: 100px; }
+        
+        .loading-spin { animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .section-title { font-size: 14px; font-weight: 700; color: #9a3412; border-left: 4px solid #ea580c; padding-left: 8px; margin: 25px 0 10px 0; }
+
+        .input-row { display: flex; gap: 10px; margin-bottom: 12px; }
+        .input-group { flex: 1; position: relative; }
+        label { display: block; font-size: 12px; color: #7c2d12; margin-bottom: 4px; font-weight: 600; }
+        
+        input { width: 100%; padding: 12px; border: 2px solid transparent; border-radius: 12px; font-size: 18px; font-weight: 700; box-sizing: border-box; background: var(--input-bg); color: #431407; outline: none; transition: 0.2s; -webkit-appearance: none; text-align: center; }
+        input:focus { background: #fff; border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2); }
+        input::placeholder { color: #fdba74; font-size: 14px; }
+
+        .tx-input input { background: #fff7ed; border: 2px solid #ea580c; color: #c2410c; }
+        .long-input input { color: var(--red); background: #fef2f2; }
+        .short-input input { color: var(--green); background: #f0fdf4; }
+
+        /* 價差顯示條 */
+        .spread-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #fed7aa; padding: 8px 15px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; font-weight: 600; }
+        .spread-val { font-weight: 800; font-size: 15px; }
+
+        /* 三關價儀表板 */
+        .pass-price-box { display: flex; gap: 8px; margin-bottom: 20px; }
+        .pass-item { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 5px; text-align: center; }
+        .pass-label { font-size: 11px; color: #64748b; margin-bottom: 4px; font-weight: bold; }
+        .pass-val { font-size: 16px; font-weight: 800; color: #1e293b; }
+        .pass-desc { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+        
+        .pass-up .pass-val { color: #dc2626; }
+        .pass-mid .pass-val { color: #2563eb; }
+        .pass-down .pass-val { color: #16a34a; }
+
+        /* 總結建議卡片 */
+        .advice-card { background: #431407; color: white; padding: 15px; border-radius: 12px; margin-top: 20px; box-shadow: 0 4px 15px rgba(67, 20, 7, 0.2); }
+        .advice-header { font-size: 12px; opacity: 0.8; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        .advice-content { font-size: 16px; font-weight: 700; line-height: 1.4; }
+        .advice-trend { font-size: 24px; font-weight: 900; margin-bottom: 5px; display: block; }
+
+        /* 策略表格 */
+        .strategy-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #ffedd5; }
+        .strategy-table th { background: #ea580c; color: white; padding: 10px; font-size: 13px; }
+        .strategy-table td { padding: 12px; text-align: center; border-bottom: 1px solid #fed7aa; font-weight: bold; font-size: 15px; }
+        
+        .row-wave { background: #ecfccb; border-left: 5px solid #65a30d; } /* 波浪理論專用色 */
+        .row-wave td { color: #365314; }
+
+        #status-msg { text-align: center; font-size: 12px; margin-bottom: 10px; min-height: 18px; font-weight: 500; color: #ea580c; }
+        
+        /* 隱藏變數區 (存昨日高低) */
+        .hidden-data { display:none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <img src="https://images.unsplash.com/photo-1598974357801-cbca100e65d3?q=80&w=1000&auto=format&fit=crop" class="hero-img" alt="馬到成功">
+
+    <div class="content-pad">
+        <header>
+            <h1>🐎 台指籌碼 - 波浪戰略版</h1>
+            <div class="subtitle">三關價 • 價差 • 波浪理論點位</div>
+        </header>
+
+        <div class="btn-group">
+            <button class="action-btn btn-auto" onclick="autoDetect()" id="autoBtn">
+                <span id="btn-icon">⚡</span> 抓取今日數據 (含昨日K)
+            </button>
+            <button class="action-btn btn-clear" onclick="clearAll()">🗑️ 清除</button>
+        </div>
+        <div id="status-msg"></div>
+
+        <div class="section-title">🗝️ 當日三關價 (昨日K棒計算)</div>
+        <div class="pass-price-box">
+            <div class="pass-item pass-down">
+                <div class="pass-label">下關 (支撐)</div>
+                <div class="pass-val" id="pass-lower">--</div>
+                <div class="pass-desc">弱勢防線</div>
+            </div>
+            <div class="pass-item pass-mid">
+                <div class="pass-label">中關 (分界)</div>
+                <div class="pass-val" id="pass-mid">--</div>
+                <div class="pass-desc">多空分水嶺</div>
+            </div>
+            <div class="pass-item pass-up">
+                <div class="pass-label">上關 (壓力)</div>
+                <div class="pass-val" id="pass-upper">--</div>
+                <div class="pass-desc">強勢攻擊</div>
+            </div>
+        </div>
+
+        <div class="section-title">📍 點位與價差</div>
+        <div class="input-row">
+            <div class="input-group">
+                <label>加權指數</label>
+                <input type="number" id="spot_price" placeholder="自動" disabled style="opacity:0.7">
+            </div>
+            <div class="input-group">
+                <label>波動率 (ATR)</label>
+                <input type="number" id="volatility" placeholder="自動" oninput="saveAndCalc()">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-group tx-input">
+                <label>⭐ 台指期 (手動輸入)</label>
+                <input type="number" id="tx_price" placeholder="輸入目前點數" oninput="saveAndCalc()">
+            </div>
+        </div>
+
+        <div class="spread-bar">
+            <span style="color:#7c2d12">基差 (期 - 現)</span>
+            <span id="spread-val" class="spread-val" style="color:#9ca3af;">--</span>
+        </div>
+
+        <div class="section-title">👥 散戶籌碼 (手動輸入)</div>
+        <div class="input-row">
+            <div class="input-group long-input">
+                <label>小台多單</label>
+                <input type="number" id="mtx_long" placeholder="0" oninput="saveAndCalc()">
+            </div>
+            <div class="input-group short-input">
+                <label>小台空單</label>
+                <input type="number" id="mtx_short" placeholder="0" oninput="saveAndCalc()">
+            </div>
+        </div>
+        <div class="input-row">
+            <div class="input-group long-input">
+                <label>微台多單</label>
+                <input type="number" id="tmf_long" placeholder="0" oninput="saveAndCalc()">
+            </div>
+            <div class="input-group short-input">
+                <label>微台空單</label>
+                <input type="number" id="tmf_short" placeholder="0" oninput="saveAndCalc()">
+            </div>
+        </div>
+
+        <div class="advice-card">
+            <div class="advice-header">AI 籌碼總結建議</div>
+            <span id="advice-trend" class="advice-trend">等待數據...</span>
+            <div id="advice-content" class="advice-content">請輸入台指期點數與散戶籌碼。</div>
+        </div>
+
+        <div class="section-title">📊 點位推演 (ATR + 波浪理論)</div>
+        <div id="table-container">
+            <table class="strategy-table">
+                <thead>
+                    <tr>
+                        <th>策略模型</th>
+                        <th>預估目標 (期)</th>
+                        <th>說明</th>
+                    </tr>
+                </thead>
+                <tbody id="scenario-body">
+                    <tr><td colspan="3" style="color:#9ca3af; padding:20px;">等待計算...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="hidden-data">
+            <input id="prev_high" type="hidden">
+            <input id="prev_low" type="hidden">
+        </div>
+    </div>
+</div>
+
+<script>
+    const fields = ['spot_price', 'volatility', 'tx_price', 'mtx_long', 'mtx_short', 'tmf_long', 'tmf_short', 'prev_high', 'prev_low'];
+
+    window.onload = function() {
+        fields.forEach(id => {
+            const savedVal = localStorage.getItem(id);
+            if (savedVal) document.getElementById(id).value = savedVal;
+        });
+        calculate();
+        calcThreePass(); // 載入時重算三關
+    }
+
+    async function autoDetect() {
+        const btn = document.getElementById('autoBtn');
+        const icon = document.getElementById('btn-icon');
+        const status = document.getElementById('status-msg');
+        
+        btn.disabled = true;
+        icon.classList.add('loading-spin');
+        status.innerText = "分析昨日 K 線中...";
+        
+        try {
+            const symbol = "%5ETWII"; 
+            const timestamp = new Date().getTime();
+            // 抓取 5 天資料 (確保有昨天)
+            const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/' + symbol + '?interval=1d&range=5d&_=' + timestamp)}`;
+            
+            const response = await fetch(proxyUrl);
+            if (!response.ok) throw new Error("API Error");
+            const data = await response.json();
+            const result = JSON.parse(data.contents).chart.result[0];
+            const quotes = result.indicators.quote[0];
+            
+            // 取得最新收盤 (今日現貨)
+            const lastClose = result.meta.regularMarketPrice;
+            
+            // 取得「昨日」數據 (倒數第二根 K 線，如果是盤中)
+            // 簡單邏輯：陣列最後一個通常是今天，倒數第二個是昨天
+            const len = quotes.high.length;
+            const prevHigh = quotes.high[len - 2];
+            const prevLow = quotes.low[len - 2];
+
+            // 計算 ATR
+            let totalRange = 0;
+            let count = 0;
+            for (let i = 0; i < len; i++) {
+                if (quotes.high[i] && quotes.low[i]) {
+                    totalRange += (quotes.high[i] - quotes.low[i]);
+                    count++;
+                }
+            }
+            const avgVol = count > 0 ? Math.round(totalRange / count) : 300;
+
+            // 填入數值
+            document.getElementById('spot_price').value = Math.round(lastClose);
+            document.getElementById('volatility').value = avgVol;
+            document.getElementById('prev_high').value = prevHigh;
+            document.getElementById('prev_low').value = prevLow;
+
+            saveAndCalc();
+            calcThreePass();
+
+            status.innerText = `✅ 數據更新！昨高 ${Math.round(prevHigh)} / 昨低 ${Math.round(prevLow)}`;
+            status.style.color = "#16a34a";
+            
+        } catch (error) {
+            console.error(error);
+            status.innerText = "⚠️ 抓取失敗，請檢查網路";
+            status.style.color = "#dc2626";
+        } finally {
+            btn.disabled = false;
+            icon.classList.remove('loading-spin');
+        }
+    }
+
+    // 計算三關價
+    function calcThreePass() {
+        const h = parseFloat(document.getElementById('prev_high').value);
+        const l = parseFloat(document.getElementById('prev_low').value);
+
+        if (!h || !l) return;
+
+        // 公式：上關=L+(H-L)*0.618, 中關=(H+L)/2, 下關=H-(H-L)*0.618
+        const range = h - l;
+        const mid = (h + l) / 2;
+        const upper = l + (range * 0.618);
+        const lower = h - (range * 0.618);
+
+        document.getElementById('pass-upper').innerText = Math.round(upper);
+        document.getElementById('pass-mid').innerText = Math.round(mid);
+        document.getElementById('pass-lower').innerText = Math.round(lower);
+    }
+
+    function saveAndCalc() {
+        fields.forEach(id => {
+            const el = document.getElementById(id);
+            if(el) localStorage.setItem(id, el.value);
+        });
+        calculate();
+    }
+
+    function clearAll() {
+        if(confirm('清除所有數據？')) {
+            fields.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.value = '';
+                localStorage.removeItem(id);
+            });
+            document.getElementById('pass-upper').innerText = "--";
+            document.getElementById('pass-mid').innerText = "--";
+            document.getElementById('pass-lower').innerText = "--";
+            calculate();
+        }
+    }
+
+    function calculate() {
+        let spot = parseInt(document.getElementById('spot_price').value) || 0;
+        let tx = parseInt(document.getElementById('tx_price').value) || 0;
+        let vol = parseInt(document.getElementById('volatility').value) || 300;
+        
+        let mtx_L = parseInt(document.getElementById('mtx_long').value) || 0;
+        let mtx_S = parseInt(document.getElementById('mtx_short').value) || 0;
+        let tmf_L = parseInt(document.getElementById('tmf_long').value) || 0;
+        let tmf_S = parseInt(document.getElementById('tmf_short').value) || 0;
+        
+        let total_net = (mtx_L - mtx_S) + (tmf_L - tmf_S) * 0.2;
+        
+        // 1. 價差
+        const spreadEl = document.getElementById('spread-val');
+        let spread = 0;
+        if (tx !== 0 && spot !== 0) {
+            spread = tx - spot;
+            spreadEl.innerText = spread > 0 ? `▲ 正價差 +${spread}` : (spread < 0 ? `▼ 逆價差 ${spread}` : "平價差 0");
+            spreadEl.style.color = spread > 0 ? "#dc2626" : (spread < 0 ? "#16a34a" : "#4b5563");
+        } else {
+            spreadEl.innerText = "--";
+        }
+
+        // 2. 建議與趨勢
+        const trendEl = document.getElementById('advice-trend');
+        const contentEl = document.getElementById('advice-content');
+        const card = document.querySelector('.advice-card');
+        
+        let direction = 0; 
+        const THRESHOLD = 1500;
+
+        if (tx === 0) {
+            renderTable(0, 0, 0);
+            return;
+        }
+
+        if (total_net > THRESHOLD) {
+            direction = 1; // 殺盤
+            trendEl.innerText = "📉 籌碼偏空 (主力殺多)";
+            card.style.background = "#166534"; 
+            if (spread < -30) contentEl.innerText = "⚠️ 散戶多單 + 逆價差 = 主力壓低出貨，小心急殺。";
+            else contentEl.innerText = "散戶籌碼偏多，上方壓力大，建議找反彈空點。";
+
+        } else if (total_net < -THRESHOLD) {
+            direction = -1; // 軋空
+            trendEl.innerText = "🚀 籌碼偏多 (主力軋空)";
+            card.style.background = "#991b1b"; 
+            if (spread > 30) contentEl.innerText = "🔥 散戶空單 + 正價差 = 主力強勢軋空，切勿摸頭。";
+            else contentEl.innerText = "散戶籌碼偏空，下方支撐強，建議拉回找買點。";
+
+        } else {
+            direction = 0;
+            trendEl.innerText = "⚖️ 籌碼中性 (區間震盪)";
+            card.style.background = "#4b5563"; 
+            contentEl.innerText = "多空力道均衡，觀察三關價，區間操作。";
+        }
+
+        // 3. 表格 (ATR + 波浪)
+        renderTable(tx, direction, vol);
+    }
+
+    function renderTable(price, direction, vol) {
+        const tbody = document.getElementById('scenario-body');
+        tbody.innerHTML = "";
+
+        if (price === 0 || direction === 0) {
+             tbody.innerHTML = `<tr><td colspan="3" style="color:#9ca3af; padding:20px;">目前為震盪盤，請參考上方三關價操作</td></tr>`;
+             return;
+        }
+
+        const atrs = [200, 300, 400];
+        let rows = "";
+
+        // 一般 ATR 推演
+        atrs.forEach(atr => {
+            let target = direction === 1 ? price - atr : price + atr;
+            let action = direction === 1 ? `殺 ${atr} 點` : `拉 ${atr} 點`;
+            let color = direction === 1 ? "#16a34a" : "#dc2626";
+            rows += `<tr><td style="color:#7c2d12">ATR ${atr}</td><td style="font-size:16px; font-weight:bold; color:${color}">${target}</td><td style="font-size:13px; color:${color}">${action}</td></tr>`;
+        });
+
+        // 🌊 波浪理論 (當偏空時才顯示，或雙向都顯示)
+        // 這裡設定雙向都顯示黃金分割點位，滿足用戶需求
+        if (vol > 0) {
+            // 1.618 倍 (強勢/C波)
+            let wave1_target = direction === 1 ? price - Math.round(vol * 1.618) : price + Math.round(vol * 1.618);
+            let wave1_desc = direction === 1 ? "波浪 C 波滿足" : "波浪 3 波滿足";
+            
+            // 2.618 倍 (極端)
+            let wave2_target = direction === 1 ? price - Math.round(vol * 2.618) : price + Math.round(vol * 2.618);
+            let wave2_desc = direction === 1 ? "主跌段極限" : "主升段極限";
+
+            rows += `
+                <tr class="row-wave">
+                    <td>🌊 黃金分割 1.618</td>
+                    <td style="font-size:18px; font-weight:900;">${wave1_target}</td>
+                    <td>${wave1_desc}</td>
+                </tr>
+                <tr class="row-wave">
+                    <td>🌊 黃金分割 2.618</td>
+                    <td style="font-size:18px; font-weight:900;">${wave2_target}</td>
+                    <td>${wave2_desc}</td>
+                </tr>
+            `;
+        }
+
+        tbody.innerHTML = rows;
+    }
+</script>
+</body>
+</html>
